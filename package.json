@@ -1,0 +1,16 @@
+{
+  "name": "wt2-26-pashanov",
+  "version": "1.0.0",
+  "description": "WT2 Assignment 1: Pokemon battle damage calculator on plain Node.js (variant 26, Pokemon Team Builder)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "ISC",
+  "dependencies": {}
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "input": {
+      "level": 50,
+      "power": 80,
+      "attack": 100,
+      "defense": 100,
+      "moveType": "normal",
+      "defenderType1": "normal",
+      "stab": false,
+      "crit": false
+    },
+    "result": {
+      "typeMultiplier": 1,
+      "category": "neutral",
+      "label": "neutral",
+      "color": "yellow",
+      "baseDamage": 37.2,
+      "minDamage": 31,
+      "maxDamage": 37
+    },
+    "createdAt": "2026-12-12T00:00:00.000Z",
+    "note": "Seed record: Yelnur Pashanov, 250574"
+  },
+  {
+    "id": "34fbd6d1-0d15-4f0e-92a1-8f11878ffed5",
+    "input": {
+      "level": 100,
+      "power": 75,
+      "attack": 296,
+      "defense": 58,
+      "stab": true,
+      "crit": true,
+      "moveType": "fighting",
+      "defenderType1": "dark",
+      "defenderType2": "ice",
+      "attackerName": "machamp",
+      "defenderName": "sneasel",
+      "moveName": "brick-break",
+      "defenderLevel": 38
+    },
+    "result": {
+      "typeMultiplier": 4,
+      "category": "super-effective",
+      "label": "super effective",
+      "color": "green",
+      "baseDamage": 323.5,
+      "minDamage": 2474,
+      "maxDamage": 2911
+    },
+    "createdAt": "2026-12-12T13:18:43.976Z"
+  },
+  {
+    "id": "20d90a45-f222-424f-b4b0-e311c48e1f0b",
+    "input": {
+      "level": 50,
+      "power": 80,
+      "attack": 100,
+      "defense": 100,
+      "stab": true,
+      "crit": false,
+      "moveType": "electric",
+      "defenderType1": "water"
+    },
+    "result": {
+      "typeMultiplier": 2,
+      "category": "super-effective",
+      "label": "super effective",
+      "color": "green",
+      "baseDamage": 37.2,
+      "minDamage": 94,
+      "maxDamage": 111
+    },
+    "createdAt": "2026-12-12T13:23:33.961Z"
+  }
+]

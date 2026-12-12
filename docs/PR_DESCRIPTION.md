@@ -20,7 +20,7 @@ Implements the assignment's Pokémon damage calculator custom variant using Node
 
 ## Verification
 
-- `npm test` — 48 tests passed on Node.js 26.13.1.
+- `npm test` — 40 tests passed on Node.js 26.13.1.
 - Manual screenshot previews cover the form, result, validation, and mobile layout.
 - Import `docs/postman/WT2-A1-Pokemon-Team-Builder.postman_collection.json` to exercise successful and invalid calculator API requests.
 
@@ -28,4 +28,3 @@ Implements the assignment's Pokémon damage calculator custom variant using Node
 
 - Confirm the custom formula and type chart against the variant card.
 - Confirm the seed record remains in `data/history.json`.
-- Before LMS upload, replace the archived, previous-version Postman screenshot with a current Postman GUI capture.

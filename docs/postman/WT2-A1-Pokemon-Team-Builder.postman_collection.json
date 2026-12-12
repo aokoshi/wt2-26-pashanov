@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "WT2 A1 - Pokémon Team Builder",
+    "description": "API requests for the manual damage calculator. Start the project with npm start before sending requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Calculate damage (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/calculate?level=50&defenderLevel=50&attack=100&defense=100&power=80&hp=100&effectiveness=2&stab=yes&crit=no",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "calculate"],
+          "query": [
+            { "key": "level", "value": "50" },
+            { "key": "defenderLevel", "value": "50" },
+            { "key": "attack", "value": "100" },
+            { "key": "defense", "value": "100" },
+            { "key": "power", "value": "80" },
+            { "key": "hp", "value": "100" },
+            { "key": "effectiveness", "value": "2" },
+            { "key": "stab", "value": "yes" },
+            { "key": "crit", "value": "no" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('returns the expected damage range', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.result.minDamage).to.eql(94.9);",
+              "  pm.expect(body.result.maxDamage).to.eql(111.6);",
+              "  pm.expect(body.result.label).to.eql('super effective');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Invalid level (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/calculate?level=0&defenderLevel=50&attack=100&defense=100&power=80&hp=100&effectiveness=2&stab=no&crit=no",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "calculate"],
+          "query": [
+            { "key": "level", "value": "0" },
+            { "key": "defenderLevel", "value": "50" },
+            { "key": "attack", "value": "100" },
+            { "key": "defense", "value": "100" },
+            { "key": "power", "value": "80" },
+            { "key": "hp", "value": "100" },
+            { "key": "effectiveness", "value": "2" },
+            { "key": "stab", "value": "no" },
+            { "key": "crit", "value": "no" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 400 for an invalid level', () => pm.response.to.have.status(400));",
+              "pm.test('explains the level error', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.details.level).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" }
+  ]
+}

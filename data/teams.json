@@ -1,0 +1,102 @@
+[
+  {
+    "id": "11111111-1111-4111-8111-111111111101",
+    "name": "Kanto Classics",
+    "format": "singles",
+    "generation": 1,
+    "description": "Original Red/Blue core built by Yelnur Pashanov (ID 250574) featuring Tauros, Snorlax, and Chansey.",
+    "isPublic": true,
+    "createdAt": "2026-11-10",
+    "updatedAt": "2026-11-10T10:00:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111102",
+    "name": "Pelipper Rain VGC",
+    "format": "vgc",
+    "generation": 9,
+    "description": "Regulation H rain balance with Pelipper, Archaludon, Basculegion, and Amoonguss.",
+    "isPublic": true,
+    "createdAt": "2026-12-01",
+    "updatedAt": "2026-12-01T12:30:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111103",
+    "name": "Trick Room Hyper Offense",
+    "format": "doubles",
+    "generation": 9,
+    "description": "Indeedee-F and Armarouge Expanding Force core with Torkoal and Ursaluna Bloodmoon.",
+    "isPublic": true,
+    "createdAt": "2026-12-04",
+    "updatedAt": "2026-12-04T09:15:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111104",
+    "name": "Bronzor Little Cup Stall",
+    "format": "little_cup",
+    "generation": 4,
+    "description": "Private Level 5 LC test squad built around Bronzor, Mienfoo, and Vullaby.",
+    "isPublic": false,
+    "createdAt": "2026-11-22",
+    "updatedAt": "2026-11-22T15:40:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111105",
+    "name": "Hoenn Weather Clash",
+    "format": "doubles",
+    "generation": 3,
+    "description": "Gen 3 double battle sandbox with Tyranitar sand and Swampert support.",
+    "isPublic": true,
+    "createdAt": "2026-11-18",
+    "updatedAt": "2026-11-18T11:20:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111106",
+    "name": "Unova VoltTurn Balance",
+    "format": "singles",
+    "generation": 5,
+    "description": "Rotom-Wash and Scizor pivot core paired with Latios and Ferrothorn.",
+    "isPublic": true,
+    "createdAt": "2026-11-28",
+    "updatedAt": "2026-11-28T14:05:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111107",
+    "name": "Alola Sun Sweepers",
+    "format": "vgc",
+    "generation": 7,
+    "description": "Charizard-Y and Chlorophyll Venusaur core with Incineroar Intimidate cycling.",
+    "isPublic": false,
+    "createdAt": "2026-12-08",
+    "updatedAt": "2026-12-08T18:00:00.000Z"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111108",
+    "name": "Custom Draft Cup",
+    "format": "custom",
+    "generation": 8,
+    "description": "Friendly draft league roster testing Dragapult, Rillaboom, and Corviknight.",
+    "isPublic": true,
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14T20:10:00.000Z"
+  },
+  {
+    "id": "b1ac02f5-d6f8-492d-a9ce-8bef8a9caff6",
+    "name": "MainTeam",
+    "format": "custom",
+    "generation": 3,
+    "description": "",
+    "isPublic": true,
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-18T19:22:47.550Z"
+  },
+  {
+    "id": "7ecf4672-8170-4d54-b277-c4cd99ba7a9f",
+    "name": "<script>alert(1)</script>",
+    "format": "singles",
+    "generation": 9,
+    "description": "",
+    "isPublic": true,
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-18T19:43:19.510Z"
+  }
+]

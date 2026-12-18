@@ -1,5 +1,7 @@
 # AI usage
 
+## Assignment 1
+
 **Tool:** Claude (Anthropic), model Claude Sonnet 5.5, used through the claude.ai chat.
 
 **What the tool did:** 
@@ -8,3 +10,10 @@
 * **Code Review:** Reviewed the final project structure, test coverage, and README clarity before submission.
 
 **What the student did:** Designed and implemented the core application architecture (`lib/calculator.js`, `lib/storage.js`, server routing, and endpoints), integrated the PokeAPI picker, wrote and ran the unit/matchup tests, and manually verified all edge cases and UI behavior locally.
+
+---
+
+## Assignment 2
+**Tool:** GemCode / Gemini CLI TUI assistant.
+**What the tool did:** Helped scaffold the Express 5 MVC structure (`app.js`, `routes/`, `controllers/`, `services/`, `models/`, `middlewares/`), EJS views, and Supertest integration tests for the `Team` resource.
+**What the student did:** Configured and adapted the architecture to Variant 26 (`Team`), verified layer boundaries, tested all CRUD/filter/error flows and XSS escaping locally, and took screenshots.

@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<h1>Pokémon Teams</h1>
+<p class="lead">Search by text, filter by battle format, and sort your teams.</p>
+
+<% if (msg === 'deleted') { %>
+  <div class="alert-success" role="status">Team deleted successfully.</div>
+<% } %>
+
+<section class="card">
+  <form method="get" action="/teams" class="filter-form">
+    <div class="grid">
+      <div class="field">
+        <label for="q">Search</label>
+        <input id="q" name="q" type="search" placeholder="Search name or description" value="<%= filters.q %>">
+      </div>
+      <div class="field">
+        <label for="format">Format</label>
+        <select id="format" name="format">
+          <option value="">All formats</option>
+          <% formats.forEach((fmt) => { %>
+            <option value="<%= fmt %>" <%= filters.format === fmt ? 'selected' : '' %>><%= fmt %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <% sortFields.forEach((f) => { %>
+            <option value="<%= f %>" <%= filters.sort === f ? 'selected' : '' %>><%= f %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="order">Order</label>
+        <select id="order" name="order">
+          <option value="desc" <%= filters.order === 'desc' ? 'selected' : '' %>>Descending</option>
+          <option value="asc" <%= filters.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="limit">Per page</label>
+        <select id="limit" name="limit">
+          <% [5, 10, 20].forEach((n) => { %>
+            <option value="<%= n %>" <%= Number(limit) === n ? 'selected' : '' %>><%= n %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="button">Apply</button>
+      <a href="/teams" class="button button-secondary">Reset</a>
+      <a href="/teams/new" class="button">+ New Team</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <p class="meta">Showing <strong><%= items.length %></strong> of <strong><%= totalCount %></strong> matching teams (page <%= page %> of <%= totalPages %>).</p>
+
+  <% if (items.length === 0) { %>
+    <p>No teams match your current filters.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Format</th>
+            <th>Gen</th>
+            <th>Visibility</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach((team) => { %>
+            <tr>
+              <td><a href="/teams/<%= team.id %>"><strong><%= team.name %></strong></a></td>
+              <td><%= team.format %></td>
+              <td>Gen <%= team.generation %></td>
+              <td>
+                <span class="badge <%= team.isPublic ? 'badge-green' : 'badge-grey' %>">
+                  <%= team.isPublic ? 'Public' : 'Private' %>
+                </span>
+              </td>
+              <td><%= team.createdAt %></td>
+              <td class="row-actions">
+                <a href="/teams/<%= team.id %>/edit">Edit</a>
+                <form method="post" action="/teams/<%= team.id %>/delete" class="inline-form" onsubmit="return confirm('Delete this team?')">
+                  <button type="submit" class="link-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <nav class="pagination" aria-label="Pagination">
+    <% if (prevUrl) { %>
+      <a class="button button-secondary" href="<%= prevUrl %>">Previous</a>
+    <% } %>
+    <span>Page <%= page %> of <%= totalPages %></span>
+    <% if (nextUrl) { %>
+      <a class="button button-secondary" href="<%= nextUrl %>">Next</a>
+    <% } %>
+  </nav>
+</section>
+
+<%- include('../partials/footer') %>

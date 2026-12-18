@@ -121,3 +121,48 @@ data/history.json     history, created by the server if it does not exist (conta
 - **Validation before conversion.** Strings are checked with a pattern before `Number()` is used, because `Number("")` is 0. All errors are returned at once, one per field, and the client-side limits (`min`, `max`, `required`) are the same as on the server.
 - **A pure calculator and a write queue.** `calculator.js` has no I/O, so it is easy to test and is reused in Assignment 2. `storage.js` chains every write on one promise, so two simultaneous requests cannot overwrite each other's entry, and a file is written to a temporary name and renamed, so a crash cannot leave half a file.
 - **Escaping.** Everything that comes from the user or from the history file is HTML-escaped before it is placed in a page.
+
+---
+
+---
+
+## Assignment 2: Express 5 + MVC (`Team`)
+
+### Page routes (EJS)
+| Method | Path | Purpose | Success | Errors |
+| --- | --- | --- | --- | --- |
+| GET | `/` | Home page | 200 | — |
+| GET | `/teams` | List with search (`?q=`), filter (`?format=`), sort (`?sort=&order=`), pagination (`?page=&limit=`) | 200 | 400 |
+| GET | `/teams/new` | Empty creation form | 200 | — |
+| POST | `/teams` | Create team | 303 redirect to `/teams/:id?msg=created` | 400 / 409 form with errors |
+| GET | `/teams/:id` | Team details | 200 | 404 |
+| GET | `/teams/:id/edit` | Prefilled edit form | 200 | 404 |
+| POST | `/teams/:id` | Update team | 303 redirect to `/teams/:id?msg=updated` | 400 / 404 / 409 |
+| POST | `/teams/:id/delete` | Delete team (with confirmation) | 303 redirect to `/teams?msg=deleted` | 404 |
+| GET | `/calculator` | A1 damage calculator (EJS) | 200 | 400 |
+| GET | `/about` | Student & variant info | 200 | — |
+
+### JSON API endpoints
+| Method | Path | Success | Errors |
+| --- | --- | --- | --- |
+| GET | `/api/teams` | 200 JSON array (`q`, `format`, `sort`, `order`) | 400 |
+| GET | `/api/teams/:id` | 200 JSON object | 404 `{ "error": "NotFound", "message": "..." }` |
+| GET | `/api/calculate` | 200 JSON calculation result | 400 `{ "error": "ValidationError", "details": ... }` |
+
+### Business rule
+Team names must be unique (case-insensitive). Attempting to create or rename a team to an already existing name throws a `CONFLICT` domain error in `services/teams.service.js`, which the centralized error handler maps to HTTP `409 Conflict` and displays on the form.
+
+### Decisions
+- **Strict MVC + Service separation:** Routes only wire paths and middleware; controllers handle `req`/`res` and share logic between EJS and JSON; `services/teams.service.js` holds filtering, sorting, and the uniqueness rule without touching `req`/`res`; `models/teams.repository.js` encapsulates `fs/promises` I/O with an atomic write queue.
+- **App/server split:** `app.js` exports the configured Express app without listening on a port, allowing `supertest` in `tests/a2.test.js` to test endpoints cleanly while `server.js` starts the HTTP server.
+- **Reusable middleware pipeline:** Registered in strict order (`urlencoded`/`json`/`static` → `logger` → routers → `notFound` → 4-arg `errorHandler`), with `validate(TEAM_SCHEMA)` shared by create and update and `loadTeam` shared by all `/:id` routes.
+- **XSS protection:** All user-provided fields in EJS templates are escaped with `<%= %>`; `<%- %>` is used solely for layout partials.
+
+### A2 Screenshots
+| List with filters | Form validation (400) |
+| --- | --- |
+| ![List](docs/screenshots/a2-list-filters.png) | ![Errors](docs/screenshots/a2-form-errors.png) |
+
+| Team details | 404 page | XSS `<script>` escaped |
+| --- | --- | --- |
+| ![Details](docs/screenshots/a2-details.png) | ![404](docs/screenshots/a2-404.png) | ![XSS](docs/screenshots/a2-xss-test.png) |

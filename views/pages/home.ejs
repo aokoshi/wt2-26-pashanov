@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+
+<h1>Pokémon Team Builder</h1>
+<p class="lead">Build, organize, search and manage competitive Pokémon teams across battle formats and generations, or run quick damage checks with the A1 battle calculator.</p>
+
+<section class="card">
+  <h2>Quick links</h2>
+  <div class="actions">
+    <a class="button" href="/teams">Browse Teams</a>
+    <a class="button button-secondary" href="/teams/new">Create New Team</a>
+    <a class="button button-secondary" href="/calculator">Damage Calculator</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Available endpoints</h2>
+  <dl class="stats">
+    <dt>Teams (HTML)</dt>
+    <dd><a href="/teams">/teams</a> · <a href="/teams/new">/teams/new</a></dd>
+    <dt>Teams (JSON)</dt>
+    <dd><a href="/api/teams">/api/teams</a></dd>
+    <dt>Calculator</dt>
+    <dd><a href="/calculator">/calculator</a> · <a href="/api/calculate?level=50&power=80&attack=100&defense=100&moveType=electric&defenderType1=water&stab=yes&crit=no">/api/calculate</a></dd>
+    <dt>Student Info</dt>
+    <dd><a href="/about">/about</a></dd>
+  </dl>
+</section>
+
+<%- include('../partials/footer') %>

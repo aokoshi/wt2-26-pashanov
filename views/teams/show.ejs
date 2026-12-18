@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+
+<h1><%= team.name %></h1>
+
+<% if (msg === 'created') { %>
+  <div class="alert-success" role="status">Team created successfully.</div>
+<% } else if (msg === 'updated') { %>
+  <div class="alert-success" role="status">Team updated successfully.</div>
+<% } %>
+
+<section class="card">
+  <dl class="stats">
+    <dt>Name</dt>
+    <dd><%= team.name %></dd>
+    <dt>Format</dt>
+    <dd><%= team.format %></dd>
+    <dt>Generation</dt>
+    <dd>Generation <%= team.generation %></dd>
+    <dt>Visibility</dt>
+    <dd>
+      <span class="badge <%= team.isPublic ? 'badge-green' : 'badge-grey' %>">
+        <%= team.isPublic ? 'Public' : 'Private' %>
+      </span>
+    </dd>
+    <dt>Created date</dt>
+    <dd><%= team.createdAt %></dd>
+    <dt>Updated at</dt>
+    <dd><%= team.updatedAt %></dd>
+    <dt>Description</dt>
+    <dd><%= team.description || '—' %></dd>
+    <dt>ID</dt>
+    <dd><code><%= team.id %></code></dd>
+  </dl>
+
+  <div class="actions form-actions">
+    <a class="button" href="/teams/<%= team.id %>/edit">Edit</a>
+    <form method="post" action="/teams/<%= team.id %>/delete" class="inline-form" onsubmit="return confirm('Delete this team?')">
+      <button type="submit" class="button button-danger">Delete</button>
+    </form>
+    <a class="button button-secondary" href="/teams">Back to list</a>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

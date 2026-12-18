@@ -1,0 +1,158 @@
+<%- include('./partials/header') %>
+
+<h1>Battle scanner</h1>
+<p class="lead">Choose two Pokémon and a move, or type the stats by hand. The server validates the data and calculates the damage range.</p>
+
+<% const errorEntries = Object.entries(errors || {}); %>
+<% if (errorEntries.length > 0) { %>
+  <div class="error-summary" role="alert">
+    <h2>Please fix <%= errorEntries.length %> <%= errorEntries.length === 1 ? 'error' : 'errors' %></h2>
+    <ul>
+      <% errorEntries.forEach(([field, message]) => { %>
+        <li><a href="#<%= field %>"><%= message %></a></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<% if (result) { %>
+  <section class="card">
+    <h2>Result</h2>
+    <p class="verdict">
+      <span class="badge badge-<%= result.color || 'yellow' %>"><%= result.label %></span>
+    </p>
+    <dl class="stats">
+      <dt>Type multiplier</dt>
+      <dd>&times;<%= result.typeMultiplier %></dd>
+      <dt>Base damage</dt>
+      <dd><%= result.baseDamage %></dd>
+      <dt>Damage range</dt>
+      <dd><%= result.minDamage %> – <%= result.maxDamage %></dd>
+    </dl>
+  </section>
+<% } %>
+
+<form class="card form" method="get" action="/calculator">
+  <div class="grid">
+    <div class="field">
+      <label for="attackerName">Attacker</label>
+      <input id="attackerName" name="attackerName" list="pokemon" autocomplete="off" placeholder="type a name" value="<%= values.attackerName ?? '' %>">
+      <div class="screen" id="attacker-card" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="defenderName">Against</label>
+      <input id="defenderName" name="defenderName" list="pokemon" autocomplete="off" placeholder="type a name" value="<%= values.defenderName ?? '' %>">
+      <div class="screen" id="defender-card" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="moveName">Attacker's move</label>
+      <input id="moveName" name="moveName" list="moves" autocomplete="off" placeholder="choose the attacker first" value="<%= values.moveName ?? '' %>">
+    </div>
+
+    <div class="field">
+      <button type="button" class="button swap" id="swap">Swap sides</button>
+    </div>
+  </div>
+
+  <datalist id="pokemon"></datalist>
+  <datalist id="moves"></datalist>
+  <p id="dex-status" role="status"></p>
+
+  <div class="grid">
+    <div class="field">
+      <label for="level">Attacker level (1–100)</label>
+      <input id="level" name="level" type="number" inputmode="numeric" min="1" max="100" step="1" required value="<%= values.level ?? '50' %>" <%= errors.level ? 'aria-invalid="true"' : '' %>>
+      <% if (errors.level) { %><span class="field-error"><%= errors.level %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="defenderLevel">Defender level (for its defense stat)</label>
+      <input id="defenderLevel" name="defenderLevel" type="number" min="1" max="100" step="1" value="<%= values.defenderLevel ?? '50' %>" <%= errors.defenderLevel ? 'aria-invalid="true"' : '' %>>
+      <% if (errors.defenderLevel) { %><span class="field-error"><%= errors.defenderLevel %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="power">Move power</label>
+      <input id="power" name="power" type="number" inputmode="numeric" min="1" step="1" required value="<%= values.power ?? '80' %>" <%= errors.power ? 'aria-invalid="true"' : '' %>>
+      <% if (errors.power) { %><span class="field-error"><%= errors.power %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="attack">Attack stat</label>
+      <input id="attack" name="attack" type="number" inputmode="numeric" min="1" step="1" required value="<%= values.attack ?? '100' %>" <%= errors.attack ? 'aria-invalid="true"' : '' %>>
+      <% if (errors.attack) { %><span class="field-error"><%= errors.attack %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="defense">Defender's defense stat</label>
+      <input id="defense" name="defense" type="number" inputmode="numeric" min="1" step="1" required value="<%= values.defense ?? '100' %>" <%= errors.defense ? 'aria-invalid="true"' : '' %>>
+      <% if (errors.defense) { %><span class="field-error"><%= errors.defense %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="moveType">Move type</label>
+      <select id="moveType" name="moveType" <%= errors.moveType ? 'aria-invalid="true"' : '' %>>
+        <% types.forEach((t) => { %>
+          <option value="<%= t %>" <%= values.moveType === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+      <% if (errors.moveType) { %><span class="field-error"><%= errors.moveType %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="defenderType1">Defender type 1</label>
+      <select id="defenderType1" name="defenderType1" <%= errors.defenderType1 ? 'aria-invalid="true"' : '' %>>
+        <% types.forEach((t) => { %>
+          <option value="<%= t %>" <%= values.defenderType1 === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+      <% if (errors.defenderType1) { %><span class="field-error"><%= errors.defenderType1 %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="defenderType2">Defender type 2 (optional)</label>
+      <select id="defenderType2" name="defenderType2" <%= errors.defenderType2 ? 'aria-invalid="true"' : '' %>>
+        <option value="">none</option>
+        <% types.forEach((t) => { %>
+          <option value="<%= t %>" <%= values.defenderType2 === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+      <% if (errors.defenderType2) { %><span class="field-error"><%= errors.defenderType2 %></span><% } %>
+    </div>
+
+    <% const isStab = values.stab === 'yes' || values.stab === 'true' || values.stab === true; %>
+    <div class="field">
+      <label for="stab">STAB</label>
+      <select id="stab" name="stab" <%= errors.stab ? 'aria-invalid="true"' : '' %>>
+        <option value="no" <%= !isStab ? 'selected' : '' %>>No</option>
+        <option value="yes" <%= isStab ? 'selected' : '' %>>Yes (&times;1.5)</option>
+      </select>
+      <% if (errors.stab) { %><span class="field-error"><%= errors.stab %></span><% } %>
+    </div>
+
+    <% const isCrit = values.crit === 'yes' || values.crit === 'true' || values.crit === true; %>
+    <div class="field">
+      <label for="crit">Critical hit</label>
+      <select id="crit" name="crit" <%= errors.crit ? 'aria-invalid="true"' : '' %>>
+        <option value="no" <%= !isCrit ? 'selected' : '' %>>No</option>
+        <option value="yes" <%= isCrit ? 'selected' : '' %>>Yes (&times;1.5)</option>
+      </select>
+      <% if (errors.crit) { %><span class="field-error"><%= errors.crit %></span><% } %>
+    </div>
+  </div>
+
+  <div class="dialog" role="status">
+    <p id="preview-text">Choose a move type and a defender.</p>
+    <span id="preview-multiplier"></span>
+  </div>
+
+  <button type="submit" class="button">Calculate</button>
+</form>
+
+<p class="hint">Formula: base = ((2 &times; level &divide; 5 + 2) &times; power &times; attack &divide; defense) &divide; 50 + 2; max = floor(base &times; type &times; STAB &times; crit); min = floor(max &times; 0.85).</p>
+
+<script src="/app.js" defer></script>
+
+<%- include('./partials/footer') %>

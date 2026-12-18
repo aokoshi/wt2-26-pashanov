@@ -1,0 +1,14 @@
+<%- include('./partials/header') %>
+
+<h1>Error <%= status %></h1>
+
+<section class="card">
+  <h2><%= title %></h2>
+  <p><%= message %></p>
+  <div class="actions form-actions">
+    <a class="button" href="/">Go Home</a>
+    <a class="button button-secondary" href="/teams">Browse Teams</a>
+  </div>
+</section>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,110 @@
+<%- include('../partials/header') %>
+
+<h1><%= mode === 'edit' ? 'Edit Team' : 'New Team' %></h1>
+<p class="lead">Fill in the Pokémon team details. Client and server validate every field with the same rules.</p>
+
+<% const errorEntries = Object.entries(errors || {}); %>
+<% if (errorEntries.length > 0) { %>
+  <div class="error-summary" role="alert">
+    <h2>Please fix <%= errorEntries.length %> <%= errorEntries.length === 1 ? 'error' : 'errors' %></h2>
+    <ul>
+      <% errorEntries.forEach(([field, message]) => { %>
+        <li><a href="#<%= field %>"><%= message %></a></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<form class="card" method="post" action="<%= action %>">
+  <div class="grid">
+    <div class="field">
+      <label for="name">Team name (2–60 chars)</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        required
+        minlength="2"
+        maxlength="60"
+        value="<%= values.name ?? '' %>"
+        <%= errors.name ? 'aria-invalid="true"' : '' %>
+      >
+      <% if (errors.name) { %><span class="field-error"><%= errors.name %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="format">Format</label>
+      <select
+        id="format"
+        name="format"
+        required
+        <%= errors.format ? 'aria-invalid="true"' : '' %>
+      >
+        <option value="">-- Select format --</option>
+        <% formats.forEach((fmt) => { %>
+          <option value="<%= fmt %>" <%= values.format === fmt ? 'selected' : '' %>><%= fmt %></option>
+        <% }) %>
+      </select>
+      <% if (errors.format) { %><span class="field-error"><%= errors.format %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="generation">Generation (1–9)</label>
+      <input
+        id="generation"
+        name="generation"
+        type="number"
+        required
+        min="1"
+        max="9"
+        step="1"
+        value="<%= values.generation ?? '' %>"
+        <%= errors.generation ? 'aria-invalid="true"' : '' %>
+      >
+      <% if (errors.generation) { %><span class="field-error"><%= errors.generation %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="createdAt">Created date (not in the future)</label>
+      <input
+        id="createdAt"
+        name="createdAt"
+        type="date"
+        required
+        max="<%= today %>"
+        value="<%= values.createdAt ?? today %>"
+        <%= errors.createdAt ? 'aria-invalid="true"' : '' %>
+      >
+      <% if (errors.createdAt) { %><span class="field-error"><%= errors.createdAt %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="isPublic">Visibility</label>
+      <% const pubVal = (values.isPublic === false || values.isPublic === 'false') ? 'false' : 'true'; %>
+      <select id="isPublic" name="isPublic" <%= errors.isPublic ? 'aria-invalid="true"' : '' %>>
+        <option value="true" <%= pubVal === 'true' ? 'selected' : '' %>>Public</option>
+        <option value="false" <%= pubVal === 'false' ? 'selected' : '' %>>Private</option>
+      </select>
+      <% if (errors.isPublic) { %><span class="field-error"><%= errors.isPublic %></span><% } %>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="description">Description (optional, max 300 chars)</label>
+    <textarea
+      id="description"
+      name="description"
+      rows="3"
+      maxlength="300"
+      <%= errors.description ? 'aria-invalid="true"' : '' %>
+    ><%= values.description ?? '' %></textarea>
+    <% if (errors.description) { %><span class="field-error"><%= errors.description %></span><% } %>
+  </div>
+
+  <div class="actions form-actions">
+    <button type="submit" class="button"><%= mode === 'edit' ? 'Save Changes' : 'Create Team' %></button>
+    <a class="button button-secondary" href="<%= mode === 'edit' && team ? '/teams/' + team.id : '/teams' %>">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

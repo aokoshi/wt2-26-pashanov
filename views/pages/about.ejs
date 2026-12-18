@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+
+<h1>About this project</h1>
+<p class="lead">Assignment 2: Express 5 MVC Web Application Architecture.</p>
+
+<section class="card">
+  <h2>Student &amp; Variant</h2>
+  <dl class="stats">
+    <dt>Student</dt>
+    <dd><%= student.name %></dd>
+    <dt>Student ID</dt>
+    <dd><%= student.id %></dd>
+    <dt>Variant</dt>
+    <dd><%= student.variant %> — <%= student.domain %></dd>
+    <dt>Course</dt>
+    <dd>Web Technologies 2 (Back End), WT (B) 1208</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Architecture &amp; Rules</h2>
+  <p>The application separates routing (<code>express.Router</code>), HTTP handling (controllers), business rules (services), and JSON persistence (repositories), with custom middleware for logging, reusable schema validation, <code>:id</code> preloading, 404 handling, and centralized errors.</p>
+  <p><strong>Business rule:</strong> Team names must be unique (case-insensitive). Creating or updating a team with an existing name fails with HTTP <code>409 Conflict</code>.</p>
+</section>
+
+<%- include('../partials/footer') %>

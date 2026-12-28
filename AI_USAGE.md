@@ -17,3 +17,16 @@
 **Tool:** GemCode / Gemini CLI TUI assistant.
 **What the tool did:** Helped scaffold the Express 5 MVC structure (`app.js`, `routes/`, `controllers/`, `services/`, `models/`, `middlewares/`), EJS views, and Supertest integration tests for the `Team` resource.
 **What the student did:** Configured and adapted the architecture to Variant 26 (`Team`), verified layer boundaries, tested all CRUD/filter/error flows and XSS escaping locally, and took screenshots.
+
+## Assignment 3
+
+**Tool:** OpenAI Codex, through the desktop workspace.
+
+**Assistance:** Codex implemented the PostgreSQL schema, seed data, connection
+pool, repositories, transaction, report, API routes, PokéAPI client, tests,
+Postman collection and documentation. It also ran the local checks and captured
+the A3 screenshots.
+
+**Student changes:** No additional student changes have been recorded yet.
+Update this section with any changes you make and review the implementation
+before the defense.

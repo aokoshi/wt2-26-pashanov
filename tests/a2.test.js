@@ -9,20 +9,16 @@ const validate = require('../middlewares/validate');
 const { TEAM_SCHEMA } = require('../services/teams.service');
 
 describe('A2 validator & Express routes', () => {
-  let tmpDir;
+  let cleanup;
   let app;
 
   before(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wt2-a2-'));
-    const seedPath = path.join(__dirname, '..', 'data', 'teams.json');
-    const tmpTeamsPath = path.join(tmpDir, 'teams.json');
-    await fs.copyFile(seedPath, tmpTeamsPath);
-    process.env.TEAMS_FILE = tmpTeamsPath;
+    cleanup = await require('./helpers/database').createTestDatabase();
     app = require('../app');
   });
 
   after(async () => {
-    await fs.rm(tmpDir, { recursive: true, force: true });
+    if (cleanup) await cleanup();
   });
 
   it('validateObject passes valid team input', () => {
@@ -62,9 +58,9 @@ describe('A2 validator & Express routes', () => {
   it('GET /api/teams returns JSON array and supports search/filter/sort', async () => {
     const res = await request(app).get('/api/teams?format=vgc&sort=name&order=asc');
     assert.equal(res.status, 200);
-    assert.ok(Array.isArray(res.body));
-    assert.ok(res.body.length >= 2);
-    assert.ok(res.body.every((t) => t.format === 'vgc'));
+    assert.ok(Array.isArray(res.body.data));
+    assert.ok(res.body.data.length >= 2);
+    assert.ok(res.body.data.every((t) => t.format === 'vgc'));
   });
 
   it('GET /api/teams returns 400 for invalid sort or order', async () => {
@@ -77,7 +73,7 @@ describe('A2 validator & Express routes', () => {
     assert.equal(ok.status, 200);
     assert.equal(ok.body.name, 'Kanto Classics');
 
-    const missing = await request(app).get('/api/teams/does-not-exist');
+    const missing = await request(app).get('/api/teams/00000000-0000-4000-8000-000000000000');
     assert.equal(missing.status, 404);
     assert.equal(missing.body.error, 'NotFound');
   });

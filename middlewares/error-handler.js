@@ -20,6 +20,14 @@ function errorHandler(err, req, res, next) {
     ? err.status
     : CODE_TO_STATUS[err.code] || CODE_TO_STATUS[err.name] || 500;
 
+  const dbStatus = { '23505': 409, '23503': 409, '23514': 400, '22P02': 400, '23502': 400 }[err.code];
+  if (dbStatus) {
+    status = dbStatus;
+    console.error('Database request failed:', err.code);
+    err = Object.assign(new Error(status === 409 ? 'Database conflict' : 'Invalid database values'),
+      { name: status === 409 ? 'Conflict' : 'ValidationError', status });
+  }
+
   if (err.type === 'entity.parse.failed') {
     status = 400;
   }

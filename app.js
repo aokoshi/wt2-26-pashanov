@@ -33,6 +33,7 @@ app.use(logger);
 app.use('/', pagesRoutes);
 app.use('/teams', teamsRoutes);
 app.use('/calculator', calculatorRoutes);
+app.use('/api', require('./routes/a3.routes'));
 app.use('/api', apiRoutes);
 
 // 4. Not found

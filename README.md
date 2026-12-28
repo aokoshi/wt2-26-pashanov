@@ -1,4 +1,159 @@
-# wt2-26-pashanov: Pokémon battle damage calculator
+# wt2-26-pashanov: Pokémon Team Builder
+
+## Assignment 3 · PostgreSQL and API integration
+
+Variant 26, Pokémon Team Builder · Yelnur Pashanov, ID 250574.
+The application keeps the A1 calculator and A2 Express/EJS pages. Teams and their
+rosters now live in PostgreSQL. The older assignment notes below describe the
+previous layers of the project.
+
+### Requirements and startup
+
+Use Node.js 20 or newer, npm and PostgreSQL 16 or newer. Create a database named
+`pokemon_builder` in PostgreSQL, then run the following from the project folder.
+
+```powershell
+npm install
+Copy-Item .env.example .env
+# Edit DATABASE_URL in .env to match your local database.
+npm run db:setup
+npm start
+```
+
+Open http://localhost:3000/teams. Run `npm test` in a second terminal. The
+integration tests create and remove isolated schemas in the configured database,
+so the database user needs permission to create schemas. The setup script can
+be run again without duplicating the seed records. It does not reset existing
+records. Keep your actual connection string in `.env`.
+
+### Data model
+
+```mermaid
+erDiagram
+  teams ||--o{ team_pokemon : contains
+  pokemon ||--o{ team_pokemon : appears_in
+  teams {
+    uuid id PK
+    text trainer_email
+    text name
+    text format
+    int generation
+    text description
+    boolean is_public
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  pokemon {
+    uuid id PK
+    int pokedex_id UK
+    text name UK
+    text_array types
+    jsonb base_stats
+    text sprite_url
+    timestamptz created_at
+  }
+  team_pokemon {
+    uuid id PK
+    uuid team_id FK
+    uuid pokemon_id FK
+    int slot
+    text nickname
+    timestamptz created_at
+  }
+```
+
+Each parent has a 1:N relationship with `team_pokemon`, giving teams and
+Pokémon an M:N relationship. A team has at most six slots. The unique
+`(team_id, slot)` and `(team_id, pokemon_id)` pairs prevent duplicate slots
+and repeated Pokémon. Both foreign keys use RESTRICT so a referenced team or
+catalog entry cannot be removed accidentally. Remove roster slots before
+deleting a team. The schema indexes both foreign keys and the format filter.
+Team names are unique without regard to case. The default trainer email
+preserves compatibility with the A2 form, which has no trainer field.
+
+### API
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/teams` | 200, `{ data, meta: { page, limit, total } }` |
+| GET | `/api/teams/:id` | 200, team with Pokémon from one JOIN |
+| POST | `/api/teams` | 201, created team and Location header |
+| PUT | `/api/teams/:id` | 200, updated team |
+| DELETE | `/api/teams/:id` | 204, or 409 when roster entries exist |
+| GET | `/api/teams/:id/pokemon` | 200, roster array |
+| POST | `/api/teams/:id/pokemon` | 201, new slot |
+| DELETE | `/api/teams/:id/pokemon/:slot` | 204, remove a slot |
+| GET | `/api/reports/team-roster` | 200, roster counts |
+| GET | `/api/external/pokemon?q=pikachu` | 200, Pokémon metadata |
+| GET | `/api/external/type?q=electric` | 200, type relationships |
+
+List parameters are `q`, `format`, `sort`, `order`, `page` and
+`limit` (1–50). Supported sort fields are createdAt, updatedAt, name and
+generation. Team JSON contains name, format, generation, description,
+isPublic and createdAt (YYYY-MM-DD). A roster entry accepts slot 1–6 and
+either pokemonId (catalog UUID) or nameOrId (PokéAPI name or number).
+Nickname is optional.
+
+### Transactions and report
+
+Adding a slot locks the team row, counts existing slots, optionally imports
+PokéAPI metadata, inserts the roster entry and updates the team timestamp
+inside one transaction. An error rolls back all changes. Removing a slot
+also updates the team timestamp in a transaction.
+
+The report query includes teams with empty rosters.
+
+```sql
+SELECT t.id, t.name, count(tp.id)::int AS "pokemonCount"
+FROM teams t LEFT JOIN team_pokemon tp ON tp.team_id=t.id
+GROUP BY t.id, t.name
+ORDER BY count(tp.id) DESC, t.name;
+```
+
+### External data
+
+The server calls [PokéAPI](https://pokeapi.co/) for Pokémon names, types,
+base stats and sprites, and for type damage relationships. Responses contain
+only the required fields. typeCount and weaknessCount are calculated on the
+server. Successful results are cached in memory for ten minutes. The client
+uses a five-second timeout and maps invalid input, missing resources,
+upstream failures and timeouts to 400, 404, 502 and 504 respectively.
+The base URL is configurable through `POKEAPI_BASE_URL`.
+
+### Postman
+
+Import both files from `postman/`, select the local environment and run the
+collection in order. It saves the created team ID and the seed Pokémon ID.
+For the 502 scenario, start a second application process in another terminal
+with the following environment variables and the same database.
+
+```powershell
+$env:PORT = '3001'
+$env:POKEAPI_BASE_URL = 'http://127.0.0.1:1'
+node server.js
+```
+
+The collection uses `failureBaseUrl` for that request. Restore the variables
+after stopping the second process. The regular server needs internet access
+for live PokéAPI lookups.
+
+### Screenshots
+
+| Teams | Roster |
+| --- | --- |
+| ![Teams](docs/screenshots/a3-teams.png) | ![Roster](docs/screenshots/a3-roster.png) |
+
+| Calculator | API detail |
+| --- | --- |
+| ![Calculator](docs/screenshots/a3-calculator.png) | ![API](docs/screenshots/a3-api-detail.png) |
+
+### Decisions
+
+The project uses node-postgres to keep SQL and transaction boundaries visible.
+The repository returns the same team fields expected by the A2 pages.
+PostgreSQL holds the roster relationship and enforces slot uniqueness.
+PokéAPI data is imported when a new roster entry is requested by name.
+The in-memory cache avoids repeating successful lookups during a session.
 
 **Course:** Web Technologies 2 (Back End), WT (B) 1208 · **Assignment 1:** Server-Side Programming Fundamentals with Node.js
 **Student:** Yelnur Pashanov, ID 250574

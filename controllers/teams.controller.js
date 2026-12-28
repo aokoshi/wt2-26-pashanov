@@ -13,10 +13,10 @@ function buildPageUrl(filters, targetPage) {
 
 async function list(req, res) {
   const isApi = req.originalUrl.startsWith('/api/');
-  const result = await teamsService.listTeams(req.query, { paginate: !isApi });
+  const result = await teamsService.listTeams(req.query, { paginate: true });
 
   if (isApi) {
-    return res.json(result.items);
+    return res.json({ data: result.items, meta: { page: result.page, limit: result.limit, total: result.totalCount } });
   }
 
   const prevUrl = result.page > 1 ? buildPageUrl(result.filters, result.page - 1) : null;

@@ -25,7 +25,7 @@
     <dt>Created date</dt>
     <dd><%= team.createdAt %></dd>
     <dt>Updated at</dt>
-    <dd><%= team.updatedAt %></dd>
+    <dd><%= team.updatedAt ? new Date(team.updatedAt).toISOString() : '—' %></dd>
     <dt>Description</dt>
     <dd><%= team.description || '—' %></dd>
     <dt>ID</dt>
@@ -39,6 +39,26 @@
     </form>
     <a class="button button-secondary" href="/teams">Back to list</a>
   </div>
+</section>
+
+<section class="card">
+  <h2>Team roster</h2>
+  <% if (!team.pokemon || !team.pokemon.length) { %>
+    <p>No Pokémon added yet.</p>
+  <% } else { %>
+    <div class="roster-grid">
+      <% team.pokemon.forEach((p) => { %>
+        <article class="roster-card">
+          <% if (p.spriteUrl) { %><img src="<%= p.spriteUrl %>" alt="" width="96" height="96"><% } %>
+          <div>
+            <p class="meta">Slot <%= p.slot %> · #<%= p.pokedexId %></p>
+            <strong><%= p.nickname || p.name %></strong>
+            <p><%= p.types.join(' / ') %></p>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
 </section>
 
 <%- include('../partials/footer') %>

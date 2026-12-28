@@ -1,0 +1,508 @@
+{
+  "info": {
+    "name": "Pokémon Team Builder A3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List teams",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams?format=vgc&page=1&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.data).to.be.an('array');",
+              "  pm.expect(j.meta).to.have.property('total');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read seed team and save Pokémon ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{seedTeamId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.pokemon).to.be.an('array');",
+              "});",
+              "pm.collectionVariables.set('pokemonId', pm.response.json().pokemon[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create team",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{teamName}}\",\n  \"format\": \"singles\",\n  \"generation\": 9,\n  \"description\": \"Postman roster\",\n  \"isPublic\": true,\n  \"createdAt\": \"2025-01-01\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('teamName', 'Postman Team ' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('id');",
+              "});",
+              "pm.collectionVariables.set('teamId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update team",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{teamName}}\",\n  \"format\": \"singles\",\n  \"generation\": 9,\n  \"description\": \"Postman roster\",\n  \"isPublic\": true,\n  \"createdAt\": \"2025-01-01\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.name).to.eql(pm.collectionVariables.get('teamName'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Pokémon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}/pokemon",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pokemonId\": \"{{pokemonId}}\",\n  \"slot\": 1,\n  \"nickname\": \"Ace\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.slot).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read roster",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}/pokemon"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read team with roster",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.pokemon).to.have.length(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roster report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/team-roster"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PokéAPI lookup",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/pokemon?q=pikachu"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('typeCount');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PokéAPI type relations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/type?q=electric"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.doubleDamageFrom).to.be.an('array');",
+              "  pm.expect(j).to.have.property('weaknessCount');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 invalid team",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"X\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('details');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 invalid id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/not-a-uuid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 missing team",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/00000000-0000-4000-8000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j.error).to.eql('NotFound');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 duplicate name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{teamName}}\",\n  \"format\": \"singles\",\n  \"generation\": 9,\n  \"description\": \"Postman roster\",\n  \"isPublic\": true,\n  \"createdAt\": \"2025-01-01\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 occupied slot",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}/pokemon",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pokemonId\": \"{{pokemonId}}\",\n  \"slot\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 referenced team",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remove slot",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}/pokemon/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Response shape\", () => {",
+              "  pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete team",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/teams/{{teamId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Response shape\", () => {",
+              "  pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "502 upstream failure (requires test server)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{failureBaseUrl}}/api/external/pokemon?q=pikachu"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 502\", () => pm.response.to.have.status(502));",
+              "pm.test(\"Response shape\", () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(j).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

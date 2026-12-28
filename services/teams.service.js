@@ -89,66 +89,12 @@ async function listTeams(query = {}, options = {}) {
     limit = Number(rawLimit);
   }
 
-  let items = await teamsRepo.findAll();
-
-  if (q) {
-    const needle = q.toLowerCase();
-    items = items.filter((team) => {
-      const haystack = `${team.name} ${team.description || ''} ${team.format}`.toLowerCase();
-      return haystack.includes(needle);
-    });
-  }
-
-  if (format) {
-    items = items.filter((team) => team.format === format);
-  }
-
-  const dir = order === 'asc' ? 1 : -1;
-  items.sort((a, b) => {
-    let cmp = 0;
-    if (sort === 'generation') {
-      cmp = a.generation - b.generation;
-    } else if (sort === 'name') {
-      cmp = String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
-    } else {
-      cmp = String(a[sort] || '').localeCompare(String(b[sort] || ''));
-    }
-    if (cmp === 0) {
-      cmp = String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
-    }
-    return cmp * dir;
-  });
-
-  const totalCount = items.length;
-
-  if (!shouldPaginate) {
-    return {
-      items,
-      totalCount,
-      page: 1,
-      limit: totalCount || 5,
-      totalPages: 1,
-      filters: { q, format, sort, order, limit: '' },
-    };
-  }
-
-  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * limit;
-  const pagedItems = items.slice(start, start + limit);
-
-  return {
-    items: pagedItems,
-    totalCount,
-    page: safePage,
-    limit,
-    totalPages,
-    filters: { q, format, sort, order, limit: String(limit) },
-  };
+  const result = await teamsRepo.list({ q, format, sort, order, page, limit, paginate: shouldPaginate });
+  return { ...result, filters: { q, format, sort, order, limit: shouldPaginate ? String(limit) : '' } };
 }
 
 async function getTeamById(id) {
-  return teamsRepo.findById(id);
+  return teamsRepo.findDetail(id);
 }
 
 async function createTeam(data) {
